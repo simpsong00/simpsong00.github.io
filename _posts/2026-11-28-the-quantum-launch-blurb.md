@@ -13,9 +13,7 @@ So, here's my *Quantum Launch* blurb, feedback appreciated! Does this make you w
 
 ---
 
-What looked like a minor computer slowdown turned into a global crisis, spawned by a military AI that calls itself Redbeard. Fifteen years before The Quantum Contingent, Jack and Sarah weren’t spies at all. Jack was pursuing his quantum studies at MIT, and Sarah was solving mysteries with Florin when the slowdown began. 
-
-Join the team on their first spy mission as Martin’s research firm, IQ, becomes Quotient — a global independent spy agency — before quantum computing changes everything.
+What looked like a minor computer slowdown turned into a global crisis, spawned by a military AI that calls itself Redbeard. Fifteen years before The Quantum Contingent, Jack and Sarah weren’t spies at all. Jack was pursuing his quantum studies at MIT, and Sarah was solving mysteries with Florin when the slowdown began. Join the team on their first spy mission as Martin’s research firm, IQ, becomes Quotient — a global independent spy agency — before quantum computing changes everything.
 
 Quantum Launch tells the story of how Quotient and the team came together to stop an enemy who could be everywhere all at once. With fast-paced adventure, endearing heroes, complicated villains, and cutting-edge technology, this is one read you won’t want to miss.
 

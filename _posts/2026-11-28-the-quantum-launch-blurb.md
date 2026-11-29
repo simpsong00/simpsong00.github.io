@@ -17,8 +17,9 @@ What looked like a minor computer slowdown turned into a global crisis, spawned 
 
 Quantum Launch tells the story of how Quotient and the team came together to stop an enemy who could be everywhere all at once. With fast-paced adventure, endearing heroes, complicated villains, and cutting-edge technology, this is one read you won’t want to miss.
 
-Greg spent over 37 years in technology, culminating as the Chief Technology Officer and AI leader for a Fortune 200 firm. He retired in March 2021 and has channeled his technology knowledge and his global travel experiences into writing. Quantum Launch is the prequel and final book in the Quotient trilogy. 
-Here is Greg in the Swiss Alps, a key location in Quantum Launch. 
+Gregory R. Simpson spent over 37 years in technology, serving in senior executive roles including Chief Technology Officer and Chief Technology/AI Leader. In March 2021, he retired from corporate life to soak in life and pursue his passion for writing. When he isn't writing, he is serving on boards, acting as an executive advisor or coach, being a father and husband, or daydreaming about his next project while traveling the globe. 
+
+Quantum Launch is the prequel and final book in the Quotient trilogy. Here is Greg in the Swiss Alps, a key location in Quantum Launch. 
 
 [![](/weebly/dsc00983-jpg.jpg)](/weebly/dsc00983-jpg.jpg)
 

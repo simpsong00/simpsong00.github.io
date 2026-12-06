@@ -5,6 +5,7 @@ permalink: /game/
 redirect_from:
   - /game.html
   - /the-game.html
+description: "Play Quotient, a free interactive fiction text adventure set in the world of the Quotient Series novels — explore, solve puzzles, and unlock a song for every location."
 ---
 
 <style>

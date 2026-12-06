@@ -1,9 +1,10 @@
 ---
 layout: default
-title: Technology
+title: Quotient Labs Tech
 permalink: /technology/
 redirect_from:
   - /technology.html
+description: "All the technology in the Quotient Series is real. Explore the quantum computing, AI, and emerging tech behind Gregory R. Simpson's techno-thrillers."
 ---
 
 <style>

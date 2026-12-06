@@ -1,9 +1,10 @@
 ---
 layout: default
-title: Locations
+title: Field Locations
 permalink: /locations/
 redirect_from:
   - /locations.html
+description: "Every setting in the Quotient Series is a real place. Explore an interactive 3D globe of the locations behind The Quantum Contingent, Quantum Time, and Quantum Launch."
 ---
 
 <style>

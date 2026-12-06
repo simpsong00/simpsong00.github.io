@@ -1,0 +1,10 @@
+---
+layout: null
+sitemap: false
+---
+# Private pages (beach trip, TTR scores) carry a "noindex" tag instead of
+# being blocked here, so search engines can see that tag and drop them.
+User-agent: *
+Allow: /
+
+Sitemap: {{ "/sitemap.xml" | absolute_url }}

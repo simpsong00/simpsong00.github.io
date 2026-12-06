@@ -3,6 +3,8 @@ layout: default
 title: Quantum Launch
 permalink: /quantum-launch/
 description: "Quantum Launch — the prequel to the Quotient Series by Gregory R. Simpson. Coming 2027."
+book:
+  position: 0
 ---
 
 <div class="page-header">

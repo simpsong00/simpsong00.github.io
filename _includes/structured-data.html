@@ -1,0 +1,44 @@
+{%- comment -%}
+  Extra schema.org data for search engines (Google "rich results").
+  Pages set `book:` in front matter to describe a book in the series.
+{%- endcomment -%}
+{%- if page.book -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Book",
+  "name": {{ page.title | jsonify }},
+  "description": {{ page.description | jsonify }},
+  "url": {{ page.url | absolute_url | jsonify }},
+  {%- if page.image %}
+  "image": {{ page.image | absolute_url | jsonify }},
+  {%- endif %}
+  "author": { "@type": "Person", "name": {{ site.author.name | jsonify }}, "url": {{ '/author/' | absolute_url | jsonify }} },
+  "genre": "Techno-thriller",
+  "inLanguage": "en",
+  {%- if page.book.date %}
+  "datePublished": {{ page.book.date | jsonify }},
+  {%- endif %}
+  {%- if page.book.isbn %}
+  "isbn": {{ page.book.isbn | jsonify }},
+  {%- endif %}
+  {%- if page.book.buy_url %}
+  "sameAs": {{ page.book.buy_url | jsonify }},
+  {%- endif %}
+  "isPartOf": { "@type": "BookSeries", "name": "The Quotient Series", "url": {{ '/' | absolute_url | jsonify }} },
+  "position": {{ page.book.position | jsonify }}
+}
+</script>
+{%- endif -%}
+{%- if page.url == "/author/" -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.author.name | jsonify }},
+  "url": {{ page.url | absolute_url | jsonify }},
+  "jobTitle": "Author",
+  "sameAs": {{ site.social.links | jsonify }}
+}
+</script>
+{%- endif -%}

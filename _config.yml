@@ -1,6 +1,11 @@
 title: The Quotient Series
+tagline: Techno-Thrillers by Gregory R. Simpson
 description: Fast-paced techno-thrillers by Gregory R. Simpson — espionage, quantum computing, and global stakes.
-author: Gregory R. Simpson
+author:
+  name: Gregory R. Simpson
+  url: "https://simpsong00.com/author/"
+  twitter: simpsong00
+lang: en_US
 url: "https://simpsong00.com"
 baseurl: ""
 
@@ -11,6 +16,11 @@ buttondown_username: simpsong00
 twitter:
   username: simpsong00
   card: summary_large_image
+social:
+  name: Gregory R. Simpson
+  links:
+    - https://www.linkedin.com/in/gregorysimpsonge
+    - https://www.amazon.com/stores/Gregory-R-Simpson/author/B09SNHJ34V
 logo: /weebly/grs-tqc-cover-front-04origpng.png
 image: /weebly/grs-tqc-cover-front-04origpng.png
 

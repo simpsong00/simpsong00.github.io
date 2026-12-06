@@ -6,6 +6,12 @@ description: "A globe-trotting techno-spy thriller set in 2028 — quantum compu
 redirect_from:
   - /the-quantum-contingent.html
   - /quantum-contingent.html
+image: /weebly/grs-tqc-cover-front-04origpng.png
+book:
+  position: 1
+  date: "2022"
+  isbn: "0578307243"
+  buy_url: https://www.amazon.com/dp/0578307243
 ---
 
 <div class="page-header">

@@ -5,6 +5,7 @@ permalink: /author/
 redirect_from:
   - /author.html
   - /about.html
+description: "Meet Gregory R. Simpson, retired CTO and author of the Quotient Series of techno-thrillers: The Quantum Contingent, Quantum Time, and the upcoming Quantum Launch."
 ---
 
 <style>

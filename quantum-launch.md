@@ -22,7 +22,7 @@ book:
         <img src="/weebly/quantum-launch-placeholder.svg" alt="Quantum Launch book cover placeholder">
         <p style="font-size:0.8rem;color:#999;text-align:center;margin-top:0.5rem;">Placeholder artwork — official cover reveal to come</p>
         <div class="book-detail-buy">
-          <a href="/blog/" class="btn btn-primary">Follow the Blog for Updates</a>
+          <a href="#join" class="btn btn-primary js-get-notified">Notify Me</a>
         </div>
         <div class="book-links-row">
           <a href="https://open.spotify.com/playlist/7IoVUxwDk5KDfwRWiFLhy1?si=fedc46f9a3414a0b" target="_blank" rel="noopener">Spotify Playlist</a>
@@ -60,3 +60,16 @@ book:
 
   </div>
 </div>
+
+<script>
+document.querySelectorAll('.js-get-notified').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    var join = document.getElementById('join');
+    if (!join) return;
+    e.preventDefault();
+    join.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var input = join.querySelector('input[type="email"]');
+    if (input) setTimeout(function () { input.focus({ preventScroll: true }); }, 500);
+  });
+});
+</script>

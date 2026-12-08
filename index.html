@@ -25,6 +25,9 @@ description: "The Quotient Series — fast-paced techno-thrillers by Gregory R. 
   @media (min-width: 900px) { .hero p { white-space: nowrap; font-size: 1.05rem; } }
   .reading-order { text-align: center; color: #777; max-width: 640px; margin: 2.5rem auto 0; }
   .reading-order a { color: #e67e00; font-weight: 600; }
+  .book-card-body .card-rating { flex: 0 0 auto; margin: -0.25rem 0 0.6rem; font-size: 0.85rem; font-weight: 600; color: #555; letter-spacing: 0.02em; }
+  .card-rating .stars { color: #f57c00; letter-spacing: 0.1em; margin-right: 0.25rem; }
+  .book-card-actions .btn { padding-left: 0.95rem; padding-right: 0.95rem; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .home-books { padding-top: 2.5rem; }
 </style>
@@ -105,6 +108,7 @@ description: "The Quotient Series — fast-paced techno-thrillers by Gregory R. 
         </div>
         <div class="book-card-body">
           <h3>The Quantum Contingent</h3>
+          <p class="card-rating"><span class="stars" aria-hidden="true">★★★★★</span> Readers' Favorite</p>
           <p>A fast-paced techno-thriller weaving together quantum computing, espionage, drone warfare, and global stakes. Follow Jack and Sarah as they uncover a conspiracy that could reshape the world.</p>
           <div class="book-card-actions">
             <a href="https://www.amazon.com/dp/0578307243" class="btn btn-primary" target="_blank" rel="noopener">Buy</a>
@@ -119,6 +123,7 @@ description: "The Quotient Series — fast-paced techno-thrillers by Gregory R. 
         </div>
         <div class="book-card-body">
           <h3>Quantum Time</h3>
+          <p class="card-rating"><span class="stars" aria-hidden="true">★★★★★</span> Readers' Favorite</p>
           <p>The gripping sequel deepens the world of the Quotient series. Available in ebook, paperback, and audiobook — narrated by the author himself.</p>
           <div class="book-card-actions">
             <a href="https://a.co/d/1XfFDkl" class="btn btn-primary" target="_blank" rel="noopener">Buy</a>
@@ -135,7 +140,7 @@ description: "The Quotient Series — fast-paced techno-thrillers by Gregory R. 
           <h3>Quantum Launch</h3>
           <p>The prequel to the Quotient Series. Learn how Quotient formed and the backstory on some of your favorite members of the team! Coming 2027.</p>
           <div class="book-card-actions">
-            <a href="/blog/" class="btn btn-primary">Blog</a>
+            <a href="#join" class="btn btn-primary js-get-notified">Notify Me</a>
             <a href="/quantum-launch/" class="btn btn-secondary">Learn More</a>
           </div>
         </div>
@@ -145,6 +150,19 @@ description: "The Quotient Series — fast-paced techno-thrillers by Gregory R. 
     <p class="reading-order">New here? Start with <a href="/the-quantum-contingent/">The Quantum Contingent</a> → then <a href="/quantum-time/">Quantum Time</a>. <a href="/quantum-launch/">Quantum Launch</a> (2027) is a prequel, so you can read it anytime.</p>
   </div>
 </section>
+
+<script>
+document.querySelectorAll('.js-get-notified').forEach(function (btn) {
+  btn.addEventListener('click', function (e) {
+    var join = document.getElementById('join');
+    if (!join) return;
+    e.preventDefault();
+    join.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var input = join.querySelector('input[type="email"]');
+    if (input) setTimeout(function () { input.focus({ preventScroll: true }); }, 500);
+  });
+});
+</script>
 
 <section class="praise-section">
   <div class="container">

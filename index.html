@@ -8,7 +8,7 @@ description: "The Quotient Series — fast-paced techno-thrillers by Gregory R. 
     position: relative;
     background: #0a0a14;
     overflow: hidden;
-    padding: 2rem 1.5rem 1.75rem;
+    padding: 1.25rem 1.5rem 1.75rem;
   }
   .hero canvas {
     position: absolute;
@@ -21,6 +21,8 @@ description: "The Quotient Series — fast-paced techno-thrillers by Gregory R. 
   .hero h1 span { white-space: nowrap; }
   @media (max-width: 480px) { .hero h1 span { display: block; } }
   .hero p:last-child { margin-bottom: 0; }
+  .hero p { max-width: none; }
+  @media (min-width: 900px) { .hero p { white-space: nowrap; font-size: 1.05rem; } }
   .reading-order { text-align: center; color: #777; max-width: 640px; margin: 2.5rem auto 0; }
   .reading-order a { color: #e67e00; font-weight: 600; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

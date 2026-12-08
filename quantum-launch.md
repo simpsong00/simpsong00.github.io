@@ -2,7 +2,7 @@
 layout: default
 title: Quantum Launch
 permalink: /quantum-launch/
-description: "Quantum Launch — the prequel to the Quotient Series by Gregory R. Simpson. Coming 2027."
+description: "Quantum Launch — the prequel to the Quotient Series. A military AI called Redbeard sparks a global crisis, and Jack and Sarah take on their first spy mission as Quotient is born. Coming 2027."
 book:
   position: 0
 ---
@@ -37,9 +37,11 @@ book:
           <span>📖 Prequel to the series</span>
         </div>
 
-        <p><em>Quantum Launch</em> is the prequel to the Quotient Series. Learn how Quotient formed and the backstory on some of your favorite members of the team!</p>
+        <p>What looked like a minor computer slowdown turned into a global crisis, spawned by a military AI that calls itself Redbeard. Fifteen years before <em>The Quantum Contingent</em>, Jack and Sarah weren’t spies at all. Jack was pursuing his quantum studies at MIT, and Sarah was solving mysteries with Florin when the slowdown began.</p>
 
-        <p><strong>More details coming soon.</strong> Follow the blog for updates on the writing process, release timeline, and behind-the-scenes previews.</p>
+        <p>Join the team on their first spy mission as Martin’s research firm, IQ, becomes Quotient — a global independent spy agency — before quantum computing changes everything.</p>
+
+        <p>Follow the blog for updates on the writing process, release timeline, and behind-the-scenes previews.</p>
 
         <h2>The Series</h2>
         <ul>

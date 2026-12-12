@@ -814,6 +814,9 @@ img { max-width: 100%; height: auto; display: block; }
 .site-footer .footer-links a.footer-rocket { display: inline-flex; vertical-align: middle; }
 .site-footer .footer-links a.footer-rocket svg { transition: transform 0.2s ease; }
 .site-footer .footer-links a.footer-rocket:hover svg { transform: translateY(-2px) rotate(8deg); }
+.site-footer .footer-links .footer-games { white-space: nowrap; }
+.site-footer .footer-links a.footer-snow:hover { color: #9fd0ff; }
+.site-footer .footer-links a.footer-snow:hover svg { transform: rotate(60deg); }
 
 .footer-signup {
   max-width: 440px;

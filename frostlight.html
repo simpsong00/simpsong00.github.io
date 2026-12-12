@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frostlight 3D</title>
+<link rel="icon" href="favicon.png">
+<meta name="claude:search" content="Frostlight 3D is a winter wonderland light-beam puzzle game shown in 3D from above at an angle. Players tap mirrors and prisms on a floating snowy island to bend and split a beam of light, lighting up a Christmas tree, a snowman and a gingerbread cottage, then send the beam off the island to reveal a clue on a wooden sign. It resembles laser-and-mirror puzzle games, set in a starry night sky with falling snow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1636;--ink:#eef4ff;--soft:#c3d1ef;--gold:#ffcf5a;--ice:#9fd0ff;--panel:#14254f;--line:#2b4380}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:22px}
+h1{font:700 clamp(38px,6vw,52px)/1.05 'Mountains of Christmas',Georgia,cursive;margin:0;color:var(--gold)}
+header .home{display:inline-block;margin-bottom:6px;color:var(--soft);font-weight:700;text-decoration:none}header .home:hover{color:var(--gold)}
+header p{margin:8px 0 16px;max-width:70ch;color:var(--soft)}
+.frame{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(#081130,#1d3670);box-shadow:0 0 0 2px var(--line),0 24px 60px #0009}
+canvas{display:block;width:100%;touch-action:none;cursor:pointer}
+canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:700;text-align:center;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+.bar span{color:var(--soft);font-weight:700;margin-right:2px}
+.sp{flex:1}
+button{font:800 16px Nunito,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ice)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+#status{margin:6px 0 16px;color:var(--soft)}
+#status b{color:var(--ink)}
+#clue{margin:0 0 28px;padding:22px 24px;border-radius:16px;background:linear-gradient(#8a5a33,#6b4224);border:3px solid #c48a4f;box-shadow:0 0 40px #ffcf5a55}
+#clue h2{margin:0;font:800 15px Nunito,sans-serif;color:#ffe7b8}
+#clue p{margin:6px 0 16px;font:700 clamp(26px,4vw,38px)/1.15 'Mountains of Christmas',Georgia,cursive;color:#fff6e2;overflow-wrap:anywhere}
+#clue button{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:0 0 36px;padding:0;list-style:none}
+.how li{background:var(--panel);border-radius:14px;padding:14px 16px;color:var(--soft)}
+.how b{display:block;color:var(--ink);font-size:17px}
+dialog{background:#101f45;color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:20px;width:min(520px,calc(100vw - 32px))}
+dialog::backdrop{background:#030814bb}
+dialog h2{margin:0 0 4px;font:700 30px/1.1 'Mountains of Christmas',Georgia,cursive;color:var(--gold)}
+dialog p{margin:0 0 12px;color:var(--soft);font-size:15px}
+dialog label{display:block;font-weight:800;margin-top:10px}
+textarea{width:100%;font:16px Nunito,sans-serif;min-height:56px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:#0b1636;color:var(--ink);resize:vertical}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/">&larr; simpsong00.com</a>
+  <h1>Frostlight</h1>
+  <p>Tap the mirrors and prisms to steer the lantern's beam around the floating island. Light every holiday treasure to melt the ice gate, then send the beam across the gap to read the clue on the sign. Drag to spin and tilt the island; scroll or pinch to zoom. On a phone, scroll the page by swiping outside the game.</p>
+</header>
+<main>
+  <div class="frame" id="stage">
+    <canvas id="cv" tabindex="0" aria-label="3D puzzle board. Use arrow keys to move, Space to turn a mirror or prism."></canvas>
+    <div id="load">Building the island…</div>
+  </div>
+  <div class="bar" id="bar">
+    <span>Level</span><span id="lvls"></span>
+    <button id="reset">Start over</button>
+    <button id="view">Center view</button>
+    <i class="sp"></i>
+    <button id="snd" aria-pressed="true">Sound on</button>
+    <button id="edit">Write clues</button>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <section id="clue" hidden aria-live="polite">
+    <h2 id="clueH">The sign reads</h2>
+    <p id="clueT"></p>
+    <button id="next">Next level</button>
+  </section>
+  <ul class="how">
+    <li><b>Mirrors</b>Tap to flip between / and \. The beam bounces off at a right angle.</li>
+    <li><b>Prisms</b>Tap to turn. The beam goes straight through, and a second colored beam shoots out of the point marked with a gold light.</li>
+    <li><b>Treasures</b>A beam that reaches a tree, snowman or cottage lights up that part of the island.</li>
+    <li><b>The ice gate</b>Melts once everything is lit. Aim a beam through it to light the sign.</li>
+  </ul>
+</main>
+
+<dialog id="dlg">
+  <form id="clueForm" method="dialog">
+    <h2>Write your own clues</h2>
+    <p>Use these for a treasure hunt. They're saved in this browser only, so set them up on the device the players will use.</p>
+    <label for="c0">Level 1 sign</label><textarea id="c0" maxlength="120"></textarea>
+    <label for="c1">Level 2 sign</label><textarea id="c1" maxlength="120"></textarea>
+    <label for="c2">Level 3 sign</label><textarea id="c2" maxlength="120"></textarea>
+    <div class="row">
+      <button type="button" id="dflt">Use sample clues</button>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" aria-pressed="true">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+if(!window.THREE){$('load').textContent='The 3D engine could not load. Check your connection and reload the page.'}
+else{
+const T=THREE,cv=$('cv');
+const W=9,H=7,D=[[1,0],[0,1],[-1,0],[0,-1]],BY=.4;
+const COLS=[0xffb627,0xff4f7b,0x22d98f,0x3aa8ff];
+const NAMES={tree:'tree',snow:'snowman',house:'cottage'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LEVELS=[
+ {title:'Lantern path',src:[0,1],gate:4,m:[[3,1,0],[3,4,0]],p:[[5,4,1]],t:[[5,1,'tree']],r:[[1,3],[7,6],[7,2]]},
+ {title:'Snowman hill',src:[0,5],gate:3,m:[[2,5,1],[5,2,0]],p:[[2,2,1],[5,3,2]],t:[[2,0,'snow'],[5,6,'house']],r:[[4,4],[7,1],[0,1]]},
+ {title:'Village square',src:[0,3],gate:3,m:[[2,1,1]],p:[[2,3,1],[4,3,3],[6,3,0]],t:[[5,1,'tree'],[4,6,'snow'],[6,6,'house']],r:[[3,0],[7,5],[1,6],[8,0]]}
+];
+const SAMPLE=['Look where the cocoa mugs sleep.','Check under something that is always cold.','Your last gift hides behind the biggest book.'];
+let clues=SAMPLE.slice();
+try{const s=JSON.parse(localStorage.getItem('frostlight-clues'));if(Array.isArray(s)&&s.length===3)clues=s.map((c,i)=>typeof c==='string'&&c.trim()?c:SAMPLE[i])}catch(e){}
+
+let fest=0,L,grid,lv=0,moves=0,litAt={},won=false,wonAt=0,res,cursor={x:1,y:1},kb=false,sound=true,actx=null,gateV=0;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ease=v=>1-(1-Math.min(1,Math.max(0,v)))**3;
+
+/* ---------- renderer & scene ---------- */
+const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+renderer.outputEncoding=T.sRGBEncoding;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene();
+const camera=new T.PerspectiveCamera(34,1.6,.1,200);
+
+scene.add(new T.HemisphereLight(0x7f9fe0,0x141a38,.38));
+const moon=new T.DirectionalLight(0xc6d8ff,.55);
+moon.position.set(-7,14,8);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
+Object.assign(moon.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:1,far:40});moon.shadow.bias=-.0008;
+scene.add(moon);
+
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
+const glowTex=canvasTex(128,128,(g,w)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,w)});
+const dotTex=canvasTex(32,32,(g)=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.7)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32)});
+function halo(color,size,op){const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,color,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:op}));s.scale.set(size,size,1);return s}
+
+// stars all around the floating island
+{const R=rng(3),n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=R()*2-1,a=R()*6.283,r=70;const s=Math.sqrt(1-u*u);p.set([Math.cos(a)*s*r,u*r,Math.sin(a)*s*r],i*3)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+ scene.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:.35,map:dotTex,transparent:true,depthWrite:false,fog:false})))}
+// clouds drifting below
+const clouds=[];{const R=rng(9);for(let i=0;i<14;i++){const s=halo(0xbcd2ff,8+R()*8,.05);s.position.set(-14+R()*30,-7-R()*5,-10+R()*18);s.userData.v=.2+R()*.3;scene.add(s);clouds.push(s)}}
+// snow
+const SN=700,snowPos=new Float32Array(SN*3),snowV=[];
+{const R=rng(5);for(let i=0;i<SN;i++){snowPos.set([-12+R()*26,-4+R()*14,-10+R()*20],i*3);snowV.push([.4+R()*.8,R()*6])}}
+const snowGeo=new T.BufferGeometry();snowGeo.setAttribute('position',new T.BufferAttribute(snowPos,3));
+scene.add(new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:.09,map:dotTex,transparent:true,depthWrite:false,opacity:.9})));
+
+/* ---------- materials ---------- */
+const M=(color,o={})=>new T.MeshStandardMaterial(Object.assign({color,roughness:.75,metalness:0},o));
+const snowM=M(0xbccde8,{roughness:.95}),iceM=M(0x8fbde9,{roughness:.35}),iceDark=M(0x5f8fcc,{roughness:.4});
+const woodM=M(0x7a4a26),darkM=M(0x2b3550,{roughness:.5}),greenM=M(0x2f7a52),whiteM=M(0xffffff,{roughness:.9});
+const rockM=M(0xa7c4e6,{roughness:.3,flatShading:true});
+const mirrorM=M(0xe4f2ff,{metalness:.55,roughness:.12,emissive:0x2a4a72,emissiveIntensity:.5});
+const prismM=M(0xd6ecff,{transparent:true,opacity:.72,roughness:.1,emissive:0x5a7cff,emissiveIntensity:.35});
+const ringM=new T.MeshBasicMaterial({color:0x7fb2ef,transparent:true,opacity:.5});
+const tipM=new T.MeshBasicMaterial({color:0xffd34d});
+const caneTex=canvasTex(64,64,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);g.fillStyle='#d8263a';for(let i=-64;i<128;i+=22){g.beginPath();g.moveTo(i,0);g.lineTo(i+11,0);g.lineTo(i+11-64,64);g.lineTo(i-64,64);g.fill()}});
+caneTex.wrapS=caneTex.wrapT=T.RepeatWrapping;caneTex.repeat.set(1,3);
+const caneM=M(0xffffff,{map:caneTex,roughness:.4});
+
+const shade=o=>{o.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true}});return o};
+const mesh=(geo,mat,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);return m};
+
+/* ---------- island ---------- */
+const world=new T.Group();scene.add(world);
+const island=new T.Group();world.add(island);
+{
+  const slab=mesh(new T.BoxGeometry(10.7,.7,8.7),[iceM,iceM,snowM,iceDark,iceM,iceM],0,-.35,0);slab.receiveShadow=true;island.add(slab);
+  const lip=mesh(new T.BoxGeometry(10.9,.12,8.9),snowM,0,-.02,0);lip.receiveShadow=true;island.add(lip);
+  const R=rng(11),cone=new T.ConeGeometry(.16,1,6);
+  const ice=M(0xc4e4ff,{roughness:.2,transparent:true,opacity:.92});
+  const addIc=(x,z)=>{const l=.4+R()*1.1,c=mesh(cone,ice,x,-.7-l/2,z);c.scale.set(1,l,1);c.rotation.x=Math.PI;island.add(c)};
+  for(let x=-5.1;x<=5.1;x+=.5){addIc(x,4.25);addIc(x,-4.25)}
+  for(let z=-3.8;z<=3.8;z+=.6){addIc(-5.25,z);addIc(5.25,z)}
+  const lines=[];for(let x=0;x<=W;x++)lines.push(x-4.5,.005,-3.5,x-4.5,.005,3.5);for(let y=0;y<=H;y++)lines.push(-4.5,.005,y-3.5,4.5,.005,y-3.5);
+  const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lines,3));
+  island.add(new T.LineSegments(lg,new T.LineBasicMaterial({color:0x7aa0d0,transparent:true,opacity:.35})));
+}
+const level=new T.Group();island.add(level);
+const beamG=new T.Group();island.add(beamG);
+
+/* ---------- sign on its own floating chunk ---------- */
+const SX=8.5;
+const signG=new T.Group();island.add(signG);
+const signCanvas=document.createElement('canvas');signCanvas.width=640;signCanvas.height=400;
+const signTex=new T.CanvasTexture(signCanvas);signTex.encoding=T.sRGBEncoding;signTex.anisotropy=4;
+const signFace=new T.MeshStandardMaterial({map:signTex,emissiveMap:signTex,emissive:0xffffff,emissiveIntensity:.12,roughness:.8});
+const board=mesh(new T.BoxGeometry(2.6,1.62,.1),[woodM,woodM,woodM,woodM,signFace,woodM],0,1.05,0);
+const signLight=new T.PointLight(0xffc06a,0,6,2);
+const signHalo=halo(0xffc46a,5,0);
+{
+  const chunk=mesh(new T.CylinderGeometry(1.5,1.15,.45,28),[iceM,snowM,iceDark],0,-.25,0);chunk.receiveShadow=true;signG.add(chunk);
+  const R=rng(21),cone=new T.ConeGeometry(.14,1,6),ice=M(0xc4e4ff,{roughness:.2});
+  for(let i=0;i<10;i++){const a=i/10*6.283,l=.3+R()*.8,c=mesh(cone,ice,Math.cos(a)*1.05,-.47-l/2,Math.sin(a)*1.05);c.scale.set(1,l,1);c.rotation.x=Math.PI;signG.add(c)}
+  signG.add(mesh(new T.BoxGeometry(.12,1,.12),woodM,-.95,.35,0),mesh(new T.BoxGeometry(.12,1,.12),woodM,.95,.35,0));
+  const cap=mesh(new T.SphereGeometry(1,16,8),whiteM,0,.86,0);cap.scale.set(1.35,.12,.12);board.add(cap);cap.position.set(-.1,.82,0);
+  signG.add(board);signLight.position.set(0,1.3,1.2);signG.add(signLight);signHalo.position.set(0,1.05,-.2);signG.add(signHalo);
+  shade(signG);
+}
+const rim=[],baubles=[],garland=[];
+{
+  let k=0;const add=(x,z)=>{const b=bulb(COLS[k++%4],x,.06,z,.05);rim.push(b);island.add(b)};
+  for(let x=-5.3;x<=5.3;x+=.38){add(x,4.38);add(x,-4.38)}
+  for(let z=-4.1;z<=4.1;z+=.38){add(-5.38,z);add(5.38,z)}
+  const R=rng(41);
+  [[-8.5,1.5,-4],[-6,3,-7],[0,3.5,-8],[5,3,-7.5],[11,2.5,-5],[12.5,1,2],[-8.8,.5,2.5],[3,2.6,-8.5],[-3,2.2,-8]].forEach(([x,y,z],i)=>{
+    const col=[0xd8344a,0x2f9a62,0x3a6fd8,0xd8a42f][i%4],m=M(col,{metalness:.65,roughness:.2,emissive:col,emissiveIntensity:.1});
+    const o=new T.Group(),sz=.35+R()*.25;o.add(mesh(new T.SphereGeometry(sz,24,16),m));
+    o.add(mesh(new T.CylinderGeometry(sz*.25,sz*.25,sz*.3,10),M(0xd8c27a,{metalness:.8,roughness:.3}),0,sz*1.05,0));
+    o.add(mesh(new T.TorusGeometry(sz*.15,sz*.04,6,12),M(0xd8c27a,{metalness:.8}),0,sz*1.3,0));
+    o.position.set(x,y,z);o.userData={y,m};world.add(o);baubles.push(o);
+  });
+  [[-9,-1.2,-6,1.1],[7,-1.8,-9,1.3],[-10,-2,3,.9]].forEach(([x,y,z,s])=>{
+    const g=new T.Group();g.add(mesh(new T.CylinderGeometry(1,.6,.5,16),[iceM,snowM,iceDark],0,-.25,0));
+    [[-.3,.1],[.35,-.2],[0,.35]].forEach(([px,pz],j)=>{const tr=makeDecor('pine',j);tr.scale.setScalar(2.4-j*.4);tr.position.set(px,0,pz);g.add(tr);tr.userData.bulbs.forEach(b=>rim.push(b))});
+    g.position.set(x,y,z);g.scale.setScalar(s);world.add(g);
+  });
+  for(let i=0;i<9;i++){const b=bulb(COLS[i%4],-1.15+i*.29,.82+Math.sin(i/8*Math.PI)*-.08,.07,.045);garland.push(b);board.add(b)}
+  const wr=mesh(new T.TorusGeometry(.2,.07,8,20),M(0x2a7a4a),-1.02,.55,.15);signG.add(wr);
+  const bow=mesh(new T.SphereGeometry(.06,8,6),M(0xd8344a),-1.02,.38,.2);bow.scale.set(1.6,1,1);signG.add(bow);
+  for(let i=0;i<6;i++){const a=i/6*6.283,b=bulb(COLS[i%4],-1.02+Math.cos(a)*.2,.55+Math.sin(a)*.2,.24,.03);garland.push(b);signG.add(b)}
+}
+function drawSign(lit){
+  const g=signCanvas.getContext('2d'),w=640,h=400;
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#a26a3b');gr.addColorStop(1,'#6b4224');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(50,25,8,.4)';g.lineWidth=3;for(let k=1;k<4;k++){g.beginPath();g.moveTo(0,k*h/4);g.lineTo(w,k*h/4);g.stroke()}
+  g.strokeStyle='#3e2412';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);
+  g.textAlign='center';g.textBaseline='middle';
+  if(lit){
+    let fs=78,lines;
+    for(;;){g.font=`700 ${fs}px 'Mountains of Christmas',Georgia,cursive`;lines=wrap(g,clues[lv],w-80);if(lines.length*fs*1.08<=h-60||fs<30)break;fs-=4}
+    g.shadowColor='rgba(255,200,90,.9)';g.shadowBlur=18;g.fillStyle='#fff3d6';
+    lines.forEach((l,i)=>g.fillText(l,w/2,h/2+(i-(lines.length-1)/2)*fs*1.08));g.shadowBlur=0;
+  }else{
+    g.fillStyle='rgba(15,10,30,.35)';g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(235,220,195,.6)';g.font=`700 170px 'Mountains of Christmas',Georgia,cursive`;g.fillText('?',w/2,h/2-30);
+    g.font='800 38px Nunito,sans-serif';g.fillText('bring the light here',w/2,h-70);
+  }
+  signTex.needsUpdate=true;
+}
+function wrap(g,text,max){const words=String(text).split(/\s+/),out=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>max&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
+
+/* ---------- gate ---------- */
+const gateG=new T.Group();island.add(gateG);
+const bars=[];
+{
+  const pm=M(0xbfe0ff,{roughness:.2,emissive:0x3a6aa0,emissiveIntensity:.3});
+  const bm=M(0xdaf0ff,{roughness:.1,transparent:true,opacity:.85,emissive:0x6aa0e0,emissiveIntensity:.4});
+  [-.5,.5].forEach(z=>{gateG.add(mesh(new T.CylinderGeometry(.09,.11,.8,8),pm,0,.4,z));gateG.add(mesh(new T.ConeGeometry(.12,.2,8),pm,0,.9,z))});
+  [-.25,0,.25].forEach(z=>{const b=mesh(new T.CylinderGeometry(.04,.04,.7,6),bm,0,.37,z);bars.push(b);gateG.add(b)});
+  gateG.position.x=5.28;shade(gateG);
+}
+const blockHalo=halo(0xbfe4ff,1,0);island.add(blockHalo);
+
+/* ---------- beams ---------- */
+const cyl=new T.CylinderGeometry(1,1,1,10,1,true),UP=new T.Vector3(0,1,0);
+const coreM=COLS.map(c=>new T.MeshBasicMaterial({color:new T.Color(c).lerp(new T.Color(0xffffff),.3)}));
+const glowM=COLS.map(c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false}));
+const glow2M=COLS.map(c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:.09,blending:T.AdditiveBlending,depthWrite:false}));
+const fadeM=COLS.map(c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false}));
+const sparkGeo=new T.SphereGeometry(.05,8,6),sparkM=new T.MeshBasicMaterial({color:0xffffff});
+let sparkList=[];
+function beamMeshes(c,fade){return(fade?[[.05,fadeM[c]],[.14,fadeM[c]]]:[[.045,coreM[c]],[.13,glowM[c]],[.26,glow2M[c]]]).map(([r,m])=>{const b=new T.Mesh(cyl,m);b.userData.r=r;return b})}
+function placeBeam(list,a,b){const len=a.distanceTo(b),dir=b.clone().sub(a).normalize(),mid=a.clone().add(b).multiplyScalar(.5);
+  list.forEach(m=>{m.scale.set(m.userData.r,Math.max(.001,len),m.userData.r);m.position.copy(mid);m.quaternion.setFromUnitVectors(UP,dir)})}
+const gp=(x,y)=>new T.Vector3(x-4,BY,y-3);
+function buildBeams(){
+  while(beamG.children.length)beamG.remove(beamG.children[0]);sparkList=[];
+  for(const [ax,ay,bx,by,c,fade] of res.segs){
+    const a=gp(ax,ay),b=gp(bx,by),list=beamMeshes(c,fade);placeBeam(list,a,b);list.forEach(m=>beamG.add(m));
+    const n=Math.max(1,Math.round(a.distanceTo(b)/.9));
+    for(let k=0;k<n;k++){const s=new T.Mesh(sparkGeo,sparkM);beamG.add(s);sparkList.push({s,a,b,o:k/n,fade})}
+  }
+  exitList=beamMeshes(res.exitC||0);exitList.forEach(m=>{m.visible=!!res.exit;beamG.add(m)});
+}
+let exitList=[];
+
+/* ---------- pieces ---------- */
+let pieces=[],targets=[],decor=[],zoneDiscs=[],cursorRing;
+const discTex=canvasTex(256,256,(g)=>{const r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,'rgba(255,200,110,1)');r.addColorStop(.5,'rgba(255,170,80,.45)');r.addColorStop(1,'rgba(255,160,70,0)');g.fillStyle=r;g.fillRect(0,0,256,256)});
+
+function baseRing(){const r=mesh(new T.TorusGeometry(.42,.018,6,40),ringM,0,.02,0);r.rotation.x=Math.PI/2;return r}
+function makeMirror(){
+  const g=new T.Group();g.add(baseRing());
+  g.add(mesh(new T.CylinderGeometry(.3,.34,.08,20),snowM,0,.04,0));
+  const spin=new T.Group();g.add(spin);
+  spin.add(mesh(new T.BoxGeometry(.86,.56,.06),mirrorM,0,.4,0));
+  spin.add(mesh(new T.BoxGeometry(.92,.06,.1),darkM,0,.69,0),mesh(new T.BoxGeometry(.92,.06,.1),darkM,0,.11,0));
+  g.userData.spin=spin;return shade(g);
+}
+function makePrism(){
+  const g=new T.Group();g.add(baseRing());
+  g.add(mesh(new T.CylinderGeometry(.3,.34,.08,20),snowM,0,.04,0));
+  const spin=new T.Group();g.add(spin);
+  spin.add(mesh(new T.CylinderGeometry(.36,.36,.6,3),prismM,0,.4,0));
+  const tip=mesh(new T.SphereGeometry(.06,10,8),tipM,0,.4,.45);spin.add(tip);
+  const h=halo(0xffd34d,.55,.9);h.position.copy(tip.position);spin.add(h);
+  g.userData.spin=spin;shade(g);g.children.forEach(c=>{});return g;
+}
+function makeRock(){
+  const g=new T.Group();const r=mesh(new T.DodecahedronGeometry(.36),rockM,0,.26,0);r.scale.set(1.1,.85,1);r.rotation.set(.4,.7,.2);g.add(r);
+  const cap=mesh(new T.SphereGeometry(.3,12,8,0,6.283,0,1.2),whiteM,0,.38,0);cap.scale.set(1.1,.6,1);g.add(cap);return shade(g);
+}
+function makeSource(){
+  const g=new T.Group();
+  g.add(mesh(new T.CylinderGeometry(.05,.07,.5,8),darkM,0,.25,0),mesh(new T.CylinderGeometry(.22,.26,.06,12),darkM,0,.03,0));
+  g.add(mesh(new T.ConeGeometry(.24,.18,4),darkM,0,.72,0));
+  const orb=mesh(new T.SphereGeometry(.15,16,12),new T.MeshBasicMaterial({color:0xfff2c0}),0,BY+.1,0);g.add(orb);
+  const fr=new T.MeshStandardMaterial({color:0x2b3550});
+  [[-.17,-.17],[.17,-.17],[-.17,.17],[.17,.17]].forEach(([x,z])=>g.add(mesh(new T.BoxGeometry(.03,.36,.03),fr,x,.47,z)));
+  const h=halo(0xffcf6a,1.1,.7);h.position.y=BY+.1;g.add(h);g.userData.h=h;
+  const pl=new T.PointLight(0xffc870,1.1,5,2);pl.position.y=.8;g.add(pl);
+  return shade(g);
+}
+function bulb(color,x,y,z,r=.04){const m=new T.MeshBasicMaterial({color:0x333344});const b=mesh(new T.SphereGeometry(r,8,6),m,x,y,z);b.userData.on=new T.Color(color);return b}
+function setBulb(b,a){b.material.color.setRGB(.2,.2,.27).lerp(b.userData.on,a)}
+
+function makeTarget(kind){
+  const g=new T.Group(),bulbs=[],emis=[];
+  if(kind==='tree'){
+    g.add(mesh(new T.CylinderGeometry(.06,.08,.2,8),woodM,0,.1,0));
+    const tm=M(0x2f7a52,{emissive:0x113a22,emissiveIntensity:0});emis.push(tm);
+    [[.42,.5,.38],[.32,.42,.62],[.22,.36,.84]].forEach(([r,h,y])=>g.add(mesh(new T.ConeGeometry(r,h,14),tm,0,y,0)));
+    [[.0,.47,.36],[.3,.38,.15],[-.28,.42,.12],[.12,.65,.24],[-.17,.6,.2],[.22,.4,-.25],[-.1,.85,.14],[.08,.8,-.15],[-.3,.38,-.1],[.05,.55,-.3]].forEach(([x,y,z],i)=>{const b=bulb(COLS[i%4],x,y,z);bulbs.push(b);g.add(b)});
+    const star=mesh(new T.OctahedronGeometry(.11),M(0x9aa0b0,{emissive:0xffcc33,emissiveIntensity:0,metalness:.3}),0,1.08,0);emis.push(star.material);g.add(star);g.userData.star=star;
+  }else if(kind==='snow'){
+    [[.24,.24],[.17,.58],[.12,.82]].forEach(([r,y])=>g.add(mesh(new T.SphereGeometry(r,20,14),whiteM,0,y,0)));
+    const sc=M(0x8a4a58,{emissive:0xe2394a,emissiveIntensity:0});emis.push(sc);
+    const scarf=mesh(new T.TorusGeometry(.13,.04,8,20),sc,0,.7,0);scarf.rotation.x=Math.PI/2;g.add(scarf);
+    g.add(mesh(new T.BoxGeometry(.07,.2,.03),sc,.08,.62,.14));
+    g.add(mesh(new T.CylinderGeometry(.15,.15,.03,16),darkM,0,.92,0),mesh(new T.CylinderGeometry(.1,.1,.16,16),darkM,0,1.0,0));
+    const nose=mesh(new T.ConeGeometry(.03,.16,8),M(0xf08a2a),0,.82,.19);nose.rotation.x=Math.PI/2;g.add(nose);
+    [[-.045,.87,.105],[.045,.87,.105],[0,.6,.165],[0,.5,.17],[0,.26,.24]].forEach(([x,y,z])=>g.add(mesh(new T.SphereGeometry(.018,6,6),darkM,x,y,z)));
+    const arm=new T.CylinderGeometry(.015,.015,.36,5);
+    const a1=mesh(arm,woodM,-.27,.62,0);a1.rotation.z=1.0;const a2=mesh(arm,woodM,.27,.66,0);a2.rotation.z=-1.1;g.add(a1,a2);
+    const lan=bulb(0xffd36a,.36,.78,0,.06);bulbs.push(lan);g.add(lan);
+    [[-.2,.1,.18],[.2,.1,.18],[0,.1,-.25],[-.25,.1,-.1],[.26,.1,-.08]].forEach(([x,y,z],i)=>{const b=bulb(COLS[i%4],x,.04,z,.035);bulbs.push(b);g.add(b)});
+  }else{
+    g.add(mesh(new T.BoxGeometry(.7,.48,.56),M(0xb8672c),0,.24,0));
+    const roof=M(0x7a3f1d);
+    const r1=mesh(new T.BoxGeometry(.8,.05,.44),roof,0,.62,.15);r1.rotation.x=.72;const r2=mesh(new T.BoxGeometry(.8,.05,.44),roof,0,.62,-.15);r2.rotation.x=-.72;g.add(r1,r2);
+    const ic1=mesh(new T.BoxGeometry(.82,.03,.06),whiteM,0,.47,.31);const ic2=mesh(new T.BoxGeometry(.82,.03,.06),whiteM,0,.47,-.31);g.add(ic1,ic2,mesh(new T.BoxGeometry(.82,.05,.06),whiteM,0,.79,0));
+    g.add(mesh(new T.BoxGeometry(.12,.24,.12),roof,.22,.84,-.06));
+    const wm=M(0x3b2a33,{emissive:0xffc860,emissiveIntensity:0});emis.push(wm);
+    [[-.2,.3,.281],[.2,.3,.281],[.351,.3,0],[-.351,.3,0]].forEach(([x,y,z],i)=>{const w=mesh(new T.BoxGeometry(i<2?.14:.01,.13,i<2?.01:.14),wm,x,y,z);g.add(w)});
+    g.add(mesh(new T.BoxGeometry(.13,.22,.01),M(0x5a2c12),0,.11,.281));
+    [[-.2,0xe2394a],[0,0x2f9a62],[.2,0x3a6fd8]].forEach(([x,c],i)=>{const b=bulb(c,x,.52,.33,.04);bulbs.push(b);g.add(b)});
+    for(let i=0;i<6;i++){const b=bulb(COLS[i%4],-.3+i*.12,.47,-.33,.03);bulbs.push(b);g.add(b)}
+    const smoke=[];for(let k=0;k<3;k++){const s=halo(0xdfe8ff,.3,0);s.material.blending=T.NormalBlending;g.add(s);smoke.push(s)}g.userData.smoke=smoke;
+  }
+  const pl=new T.PointLight(0xffbe6a,0,5,2);pl.position.y=1.1;g.add(pl);
+  const h=halo(0xffd890,2.2,0);h.position.y=.6;g.add(h);
+  g.userData={...g.userData,bulbs,emis,pl,h,kind};
+  return shade(g);
+}
+
+function makeDecor(kind,c){
+  const g=new T.Group(),bulbs=[];let lamp=null;
+  if(kind==='pine'){
+    g.add(mesh(new T.CylinderGeometry(.03,.04,.08,6),woodM,0,.04,0),mesh(new T.ConeGeometry(.15,.34,8),greenM,0,.25,0),mesh(new T.ConeGeometry(.06,.1,8),whiteM,0,.38,0));
+    [[.09,.18,.07],[-.08,.22,.06],[.0,.3,-.06],[.06,.14,-.1]].forEach(([x,y,z],i)=>{const b=bulb(COLS[(i+c)%4],x,y,z,.025);bulbs.push(b);g.add(b)});
+  }else if(kind==='gift'){
+    const col=[0xd8344a,0x2f9a62,0x3a6fd8,0xd89a2f][c];
+    g.add(mesh(new T.BoxGeometry(.22,.18,.22),M(col),0,.09,0),mesh(new T.BoxGeometry(.24,.04,.05),M(0xffe9a8),0,.18,0),mesh(new T.BoxGeometry(.05,.19,.24),M(0xffe9a8),0,.095,0));
+    const b=bulb(0xfff0b0,0,.23,0,.035);bulbs.push(b);g.add(b);
+  }else if(kind==='cane'){
+    const st=mesh(new T.CylinderGeometry(.025,.025,.36,10),caneM,0,.18,0);g.add(st);
+    const hk=mesh(new T.TorusGeometry(.06,.025,8,14,Math.PI),caneM,-.06,.36,0);g.add(hk);
+    const b=bulb(0xff7d9a,-.12,.36,0,.02);bulbs.push(b);g.add(b);
+  }else if(kind==='orn'){
+    const col=[0xd8344a,0x2f9a62,0x3a6fd8,0xd8a42f][c];
+    const ball=mesh(new T.SphereGeometry(.11,16,12),M(col,{metalness:.6,roughness:.25,emissive:col,emissiveIntensity:0}),0,.11,0);g.add(ball);
+    g.add(mesh(new T.CylinderGeometry(.03,.03,.04,8),M(0xd8c27a,{metalness:.7,roughness:.3}),0,.235,0));
+    g.userData.em=ball.material;
+  }else if(kind==='snowkid'){
+    g.add(mesh(new T.SphereGeometry(.1,12,10),whiteM,0,.09,0),mesh(new T.SphereGeometry(.07,12,10),whiteM,0,.23,0));
+    g.add(mesh(new T.CylinderGeometry(.05,.05,.07,10),darkM,0,.32,0),mesh(new T.CylinderGeometry(.075,.075,.012,12),darkM,0,.29,0));
+    const sc=mesh(new T.TorusGeometry(.06,.018,6,14),M(0x2f9a62),0,.17,0);sc.rotation.x=Math.PI/2;g.add(sc);
+    const b=bulb(0xff9a40,0,.23,.075,.018);bulbs.push(b);g.add(b);
+  }else if(kind==='gifts'){
+    [[.0,0,0,.2,.16,0xd8344a],[.12,0,.1,.14,.12,0x3a6fd8],[.02,.16,.02,.12,.1,0x2f9a62]].forEach(([x,y,z,w,h,col])=>{g.add(mesh(new T.BoxGeometry(w,h,w),M(col),x,y+h/2,z));g.add(mesh(new T.BoxGeometry(w+.01,.025,.035),M(0xffe9a8),x,y+h,z))});
+    const b=bulb(0xfff0b0,.02,.3,.02,.03);bulbs.push(b);g.add(b);
+  }else{
+    g.add(mesh(new T.CylinderGeometry(.02,.03,.5,6),darkM,0,.25,0));
+    const b=bulb(0xffe08a,0,.53,0,.06);bulbs.push(b);g.add(b);
+    lamp=halo(0xffd27a,1.1,0);lamp.position.y=.53;g.add(lamp);
+  }
+  g.userData={bulbs,lamp,em:g.userData.em};return shade(g);
+}
+
+function load(i){
+  lv=i;L=LEVELS[i];
+  while(level.children.length)level.remove(level.children[0]);
+  pieces=[];targets=[];decor=[];zoneDiscs=[];
+  grid=Array.from({length:H},()=>Array(W).fill(null));
+  const put=(x,y,obj,data)=>{obj.position.set(x-4,0,y-3);level.add(obj);grid[y][x]=Object.assign({obj},data);return grid[y][x]};
+  put(L.src[0],L.src[1],makeSource(),{k:'src'});
+  L.m.forEach(([x,y,s])=>{const g=put(x,y,makeMirror(),{k:'m',s});g.ang=g.cur=s===0?Math.PI/4:-Math.PI/4;pieces.push(g)});
+  L.p.forEach(([x,y,o])=>{const g=put(x,y,makePrism(),{k:'p',o});g.ang=g.cur=Math.PI/2-o*Math.PI/2;pieces.push(g)});
+  L.t.forEach(([x,y,n],j)=>{const g=put(x,y,makeTarget(n),{k:'t',n,i:j});targets.push(g);
+    const d=new T.Mesh(new T.PlaneGeometry(6.5,6.5),new T.MeshBasicMaterial({map:discTex,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));
+    d.rotation.x=-Math.PI/2;d.position.set(x-4,.012,y-3);level.add(d);zoneDiscs.push(d)});
+  L.r.forEach(([x,y])=>put(x,y,makeRock(),{k:'r'}));
+  const r=rng(31+i*17),pts=[];
+  for(let x=1;x<W;x++)for(let y=1;y<H;y++)pts.push([x,y]);
+  pts.sort(()=>r()-.5);
+  const kinds=['pine','gift','lamp','cane','pine','orn','snowkid','gifts'];
+  pts.slice(0,26).forEach(([x,y],j)=>{
+    let z=0,best=1e9;L.t.forEach(([tx,ty],k)=>{const d=(tx+.5-x)**2+(ty+.5-y)**2;if(d<best){best=d;z=k}});
+    const o=makeDecor(kinds[j%8],j%4);o.position.set(x-4.5,0,y-3.5);o.rotation.y=r()*6;level.add(o);decor.push({o,z,ph:r()*6});
+  });
+  // the snowy border around the puzzle: bigger trees, lamps, canes and presents that brighten as you progress
+  const band=[],bk=['pine','cane','lamp','pine','gifts','snowkid','pine','orn','lamp','pine','cane','gifts'];
+  for(let x=-4.9;x<=4.95;x+=.82){band.push([x,-3.97]);band.push([x+.4,3.97])}
+  for(let z=-3.1;z<=3.15;z+=.85){band.push([-4.97,z]);band.push([4.97,z+.4])}
+  band.forEach(([x,z],j)=>{
+    if(x<-4.6&&Math.abs(z-(L.src[1]-3))<.7)return;
+    if(x>4.6&&Math.abs(z-(L.gate-3))<.9)return;
+    const k=bk[j%bk.length],o=makeDecor(k,j%4);o.scale.setScalar(k==='pine'?1.9+r()*.8:1.5);
+    o.position.set(x+(r()-.5)*.15,0,z+(r()-.5)*.12);o.rotation.y=r()*6;level.add(o);decor.push({o,z:-1,ph:r()*6});
+  });
+  cursorRing=mesh(new T.RingGeometry(.4,.47,4,1),new T.MeshBasicMaterial({color:0xffcf5a,side:T.DoubleSide}),0,.02,0);cursorRing.rotation.set(-Math.PI/2,0,Math.PI/4);level.add(cursorRing);
+  gateG.position.z=L.gate-3;signG.position.set(SX,0,L.gate-3);
+  moves=0;litAt={};won=false;gateV=0;cursor={x:L.src[0]+1,y:L.src[1]};
+  solve(true);drawSign(false);
+}
+
+/* ---------- puzzle logic ---------- */
+function trace(open){
+  const segs=[],hits=new Set(),seen=new Set();let exit=false,exitC=0,blocked=false;
+  const q=[[L.src[0],L.src[1],0,0]];
+  while(q.length){
+    let [x,y,d,c]=q.pop(),sx=x,sy=y;
+    for(;;){
+      const nx=x+D[d][0],ny=y+D[d][1];
+      if(nx<0||ny<0||nx>=W||ny>=H){
+        if(nx===W&&ny===L.gate&&d===0){segs.push([sx,sy,x+1.28,y,c]);if(open){exit=true;exitC=c}else blocked=true}
+        else segs.push([sx,sy,x+D[d][0]*2.2,y+D[d][1]*2.2,c,1]);
+        break;
+      }
+      const key=nx+','+ny+','+d;
+      if(seen.has(key)){segs.push([sx,sy,nx,ny,c]);break}
+      seen.add(key);
+      const g=grid[ny][nx];
+      if(!g){x=nx;y=ny;continue}
+      if(g.k==='r'||g.k==='src'){segs.push([sx,sy,nx-D[d][0]*.38,ny-D[d][1]*.38,c]);break}
+      if(g.k==='t'){segs.push([sx,sy,nx-D[d][0]*.3,ny-D[d][1]*.3,c]);hits.add(g.i);break}
+      segs.push([sx,sy,nx,ny,c]);x=sx=nx;y=sy=ny;
+      if(g.k==='m')d=g.s===0?[3,2,1,0][d]:[1,0,3,2][d];
+      else if(g.o%2!==d%2)q.push([nx,ny,g.o,(c+1)%4]);
+    }
+  }
+  return{segs,hits,exit,exitC,blocked};
+}
+function solve(quiet){
+  let r=trace(false);
+  if(r.hits.size===L.t.length)r=trace(true);
+  res=r;
+  const now=performance.now();
+  r.hits.forEach(i=>{if(!(i in litAt)){litAt[i]=now;if(!quiet)chime(i)}});
+  for(const i in litAt)if(!r.hits.has(+i))delete litAt[i];
+  if(r.exit&&!won){won=true;wonAt=now;if(!quiet)fanfare();drawSign(true)}
+  else if(!r.exit&&won){won=false;drawSign(false)}
+  buildBeams();ui();
+}
+function ui(){
+  $('lvls').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===lv}" aria-label="Level ${i+1}: ${l.title}">${i+1}</button>`).join(' ');
+  const n=res.hits.size,TT=L.t.length;
+  const names=L.t.map(([,,k],i)=>res.hits.has(i)?`<b>${NAMES[k]} lit</b>`:`${NAMES[k]} dark`).join(', ');
+  $('status').innerHTML=`<b>${L.title}.</b> ${names}. ${won?'<b>The sign is lit!</b>':n===TT?'<b>The ice gate has melted.</b> Aim a beam through it.':'The ice gate is frozen shut.'} Turns: ${moves}.`;
+  $('clue').hidden=!won;
+  if(won){$('clueH').textContent=`Level ${lv+1} clue`;$('clueT').textContent=clues[lv];$('next').textContent=lv<LEVELS.length-1?'Next level':'Play again from level 1'}
+}
+
+/* ---------- sound ---------- */
+function audio(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{})}
+function tone(f,at,dur,vol,type){if(!sound||!actx)return;try{const o=actx.createOscillator(),g=actx.createGain(),w=actx.currentTime+at;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,w);g.gain.linearRampToValueAtTime(vol,w+.01);g.gain.exponentialRampToValueAtTime(.0001,w+dur);o.connect(g);g.connect(actx.destination);o.start(w);o.stop(w+dur+.05)}catch(e){}}
+const tick=()=>tone(1500,0,.06,.03,'triangle');
+const chime=i=>[[784,988,1175],[880,1109,1319],[988,1245,1480]][i%3].forEach((f,k)=>tone(f,k*.09,1.1,.07));
+const fanfare=()=>[523,659,784,1047,1319,1568].forEach((f,k)=>tone(f,k*.11,1.4,.07));
+
+/* ---------- camera & input ---------- */
+const EL0=Math.PI/4,AZ0=-.38,CEN=new T.Vector3(2.2,-.3,.3);
+let az=AZ0,azT=AZ0,el=EL0,elT=EL0,zm=1,zmT=1,cw=800,ch=500;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function size(){
+  cw=$('stage').clientWidth||800;ch=Math.round(Math.min(760,Math.max(340,cw*.64)));
+  renderer.setSize(cw,ch,false);cv.style.height=ch+'px';camera.aspect=cw/ch;camera.updateProjectionMatrix();
+}
+function placeCam(){
+  const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);
+  const d=Math.max(9.0/Math.tan(hf/2),6.4/Math.tan(vf/2));
+  const dz=d*zm;camera.position.set(CEN.x+Math.sin(az)*Math.cos(el)*dz,CEN.y+Math.sin(el)*dz,CEN.z+Math.cos(az)*Math.cos(el)*dz);
+  camera.lookAt(CEN);
+}
+const ro=new ResizeObserver(size);ro.observe($('stage'));
+
+function turn(x,y){
+  if(x<0||y<0||x>=W||y>=H)return;
+  const g=grid[y][x];if(!g||(g.k!=='m'&&g.k!=='p'))return;
+  audio();
+  if(g.k==='m')g.s^=1;else g.o=(g.o+1)%4;
+  g.ang-=Math.PI/2;moves++;cursor={x,y};tick();solve(false);
+}
+const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
+function pick(e){
+  const r=cv.getBoundingClientRect();
+  ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
+  // tap on a piece's body first, else the floor square under the pointer
+  const hits=ray.intersectObjects(level.children,true);
+  for(const h of hits){let o=h.object;while(o&&o.parent!==level)o=o.parent;if(!o)continue;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const g=grid[y][x];if(g&&g.obj===o&&(g.k==='m'||g.k==='p')){turn(x,y);return}}}
+  plane.constant=-(world.position.y+island.position.y+BY*.5);
+  if(ray.ray.intersectPlane(plane,hit))turn(Math.floor(hit.x+4.5),Math.floor(hit.z+3.5));
+}
+// one finger or mouse: drag left/right to spin, up/down to tilt; two fingers: pinch to zoom; wheel: zoom
+const ptrs=new Map();let down=null,pinch=null;
+const gap=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+cv.addEventListener('pointerdown',e=>{
+  kb=false;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  if(ptrs.size===2){pinch={d:gap(),z:zmT};down=null}
+  else if(ptrs.size===1)down={x:e.clientX,y:e.clientY,az:azT,el:elT,drag:false};
+});
+cv.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size>=2){zmT=clamp(pinch.z*pinch.d/gap(),.45,1.8);return}
+  if(!down)return;
+  const dx=e.clientX-down.x,dy=e.clientY-down.y;
+  if(!down.drag&&Math.hypot(dx,dy)>8)down.drag=true;
+  if(down.drag){azT=clamp(down.az-dx*.007,-2.9,2.9);elT=clamp(down.el+dy*.006,.2,1.48)}
+});
+const endPtr=e=>{
+  const tap=e.type==='pointerup'&&down&&!down.drag&&!pinch&&ptrs.size===1;
+  ptrs.delete(e.pointerId);if(tap)pick(e);
+  if(ptrs.size<2)pinch=null;down=null;
+};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();zmT=clamp(zmT*Math.exp(e.deltaY*(e.deltaMode?.05:.0015)),.45,1.8)},{passive:false});
+cv.addEventListener('keydown',e=>{
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(m){kb=true;cursor.x=Math.max(0,Math.min(W-1,cursor.x+m[0]));cursor.y=Math.max(0,Math.min(H-1,cursor.y+m[1]));e.preventDefault()}
+  else if(e.key===' '||e.key==='Enter'){kb=true;turn(cursor.x,cursor.y);e.preventDefault()}
+});
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)load(+b.dataset.l)});
+$('reset').onclick=()=>load(lv);
+$('view').onclick=()=>{azT=AZ0;elT=EL0;zmT=1};
+$('next').onclick=()=>{load((lv+1)%LEVELS.length);cv.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})};
+$('snd').onclick=()=>{sound=!sound;$('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Sound on':'Sound off';if(sound){audio();tick()}};
+const dlg=$('dlg');
+$('edit').onclick=()=>{clues.forEach((c,i)=>$('c'+i).value=c);dlg.showModal()};
+$('cancel').onclick=()=>dlg.close();
+$('dflt').onclick=()=>SAMPLE.forEach((c,i)=>$('c'+i).value=c);
+$('clueForm').addEventListener('submit',e=>{e.preventDefault();clues=[0,1,2].map(i=>$('c'+i).value.trim()||SAMPLE[i]);try{localStorage.setItem('frostlight-clues',JSON.stringify(clues))}catch(err){}dlg.close();drawSign(won);ui()});
+
+/* ---------- animation loop ---------- */
+let last=performance.now();
+function frame(now){
+  const t=RM?0:now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+  az+=(azT-az)*.12;el+=(elT-el)*.12;zm+=(zmT-zm)*.12;placeCam();
+  island.position.y=RM?0:Math.sin(t*.8)*.08;
+  for(const g of pieces){g.cur+=(g.ang-g.cur)*.22;g.obj.userData.spin.rotation.y=g.cur}
+  for(const g of targets){
+    const a=g.i in litAt?ease((now-litAt[g.i])/900):0,u=g.obj.userData;
+    u.pl.intensity=2.2*a;u.h.material.opacity=.4*a;
+    u.emis.forEach(m=>m.emissiveIntensity=(m.emissive.r>.9&&m.emissive.g>.7?1.4:.9)*a);
+    u.bulbs.forEach((b,k)=>setBulb(b,a*(RM?1:.6+.4*Math.sin(t*5+k*1.3))));
+    if(u.star)u.star.rotation.y=t*1.2;
+    if(u.smoke)u.smoke.forEach((s,k)=>{const p=(t*.35+k/3)%1;s.position.set(.22+p*.15,.95+p*.7,-.06);s.scale.setScalar(.15+p*.35);s.material.opacity=a*.35*(1-p)});
+    zoneDiscs[g.i].material.opacity=.75*a;
+  }
+  fest+=((won?1:res.hits.size/L.t.length*.75)-fest)*.03;
+  rim.forEach((b,k)=>setBulb(b,.18+.82*fest*(RM?1:.55+.45*Math.sin(t*3+k*.9))));
+  baubles.forEach((o,k)=>{o.position.y=o.userData.y+(RM?0:Math.sin(t*.7+k)*.25);o.rotation.y=t*.3+k;o.userData.m.emissiveIntensity=.08+.5*fest});
+  garland.forEach((b,k)=>setBulb(b,(won?ease((now-wonAt-500)/900):0)*(RM?1:.6+.4*Math.sin(t*5+k))));
+  for(const d of decor){const a=d.z<0?fest:d.z in litAt?ease((now-litAt[d.z]-250)/900):0,u=d.o.userData;if(u.em)u.em.emissiveIntensity=.6*a;
+    u.bulbs.forEach((b,k)=>setBulb(b,a*(RM?1:.6+.4*Math.sin(t*4+k*1.7+d.ph))));if(u.lamp)u.lamp.material.opacity=.45*a}
+  // gate
+  gateV+=((res.hits.size===L.t.length?1:0)-gateV)*.06;
+  bars.forEach(b=>{b.scale.y=Math.max(.001,1-gateV);b.position.y=.72-(.35*(1-gateV));b.visible=gateV<.98});
+  blockHalo.position.set(5.28,BY,L.gate-3);blockHalo.material.opacity=res.blocked?.5+.3*Math.sin(t*12):0;
+  // exit beam to the sign
+  if(res.exit){const p=ease((now-wonAt)/700),a=gp(W-1+1.28,L.gate),b=a.clone().lerp(new T.Vector3(SX-.15,BY,L.gate-3),p);placeBeam(exitList,a,b)}
+  const sl=won?ease((now-wonAt-500)/900):0;
+  signFace.emissiveIntensity=.12+.5*sl;signLight.intensity=1.2*sl;signHalo.material.opacity=.5*sl;
+  board.rotation.y=az*.8;
+  // sparkles travelling along the beams
+  for(const s of sparkList){const p=RM?s.o:(t*.9+s.o)%1;s.s.position.lerpVectors(s.a,s.b,p);s.s.visible=!s.fade||p<.6}
+  // snow & clouds
+  if(!RM){const pa=snowGeo.attributes.position;for(let i=0;i<SN;i++){let y=pa.array[i*3+1]-snowV[i][0]*dt;if(y<-5)y+=14;pa.array[i*3+1]=y;pa.array[i*3]+=Math.sin(t+snowV[i][1])*dt*.15}pa.needsUpdate=true;
+    clouds.forEach(c=>{c.position.x+=c.userData.v*dt;if(c.position.x>18)c.position.x=-16})}
+  // keyboard cursor
+  cursorRing.visible=kb&&document.activeElement===cv;cursorRing.position.set(cursor.x-4,.02,cursor.y-3);
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+
+size();load(0);$('load').remove();
+if(document.fonts&&document.fonts.load)document.fonts.load("700 60px 'Mountains of Christmas'").then(()=>drawSign(won)).catch(()=>{});
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

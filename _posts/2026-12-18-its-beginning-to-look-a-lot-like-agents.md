@@ -28,7 +28,7 @@ I'll go through my experiences with each of my agents and share examples of how 
 Muse comes across as a friend who is going to help you out with your social calendar. My Muse, named Astro, just messaged me to let me know that Joe Burrow was added to the Thursday injury report since I'm a Bengals fan. Astro was also proactive when I was visiting Blink, an Arts festival in downtown Cincinnati. He'd update me if the weather looked clear for the drone show, and suggest parking. Once Muse knew I was interested in Blink, he was on the task, keeping track of what was going on, and keeping me alert to any changes. Muse provides by morning report, letting me know a short summary of the slack messages that came in overnight regarding the non-profit I work with, as well as giving me an overview of my calendar, and written briefs for any meetings I have. The briefs are well written, and give me information about the company and any key executive that might be in the meeting. **Astro is my robot dog, delivering my daily newspaper, and barking if he sees something I might need to know. Easy to use, and non-intrusive. Feels like texting, but in a dedicated app.**
 
 
-[![](/weebly/images-2.png)](/weebly/images-2.png)
+[![](/weebly/images-2.png){: width="170"}](/weebly/images-2.png)
 
 **2) Duet - Anthropic joins the game with a task focused agent.**
 <br>**Price:** Uses your Claude Subscription ($20+/month)
@@ -37,7 +37,7 @@ Muse comes across as a friend who is going to help you out with your social cale
 
 Like Claude, Duet is best suited for corporate work. Buttoned up, task-oriented, Redbeard isn't sending me Bengals updates. It has a specific "task" view, where you can start tasks it has identified, and it helps you complete them. It saw a task on my Apple reminders about distributing some budget updates to an organization I work with so it took the budget file, calculated some highlights and drafted a detailed email with the highlights, copied all of the appropriate people and put the message in my drafts folder for me to review. I made one minor add and sent it. Saved me lots of time, and produced a quality result. It knows my style and it worked without flash to help complete a task. Today, it knew I was starting my Holiday based on some slacks to a firm I work with, so it simply wished me a happy holiday and the only task it had for me was to pick up a honey backed ham. I had to check that one off myself. It's not out out in the real world doing errands yet. **Redbeard is my co-worker, watching the office work and helping get it done.** Duet's interface can take some getting used to, and it's hard to tell why you switch back and forth between coding in claude, and asking duet to produce something for you... which leads us to Dot.
 
-[![](/weebly/images-5.jpeg)](/weebly/images-5.jpeg)
+[![](/weebly/images-5.jpeg){: width="170"}](/weebly/images-5.jpeg)
 
 **3) Dot - An OpenAI agent, right in the ChatGPT client.**
 <br>**Price:** Uses your OpenAI Subscription ($8+/month)
@@ -46,7 +46,7 @@ Like Claude, Duet is best suited for corporate work. Buttoned up, task-oriented,
 
 Dot leans into the fun side like Muse. When I named my Dot, Data, after Data from Star Trek, it said "Excellent Choice" and gave me a Vulcan salute. Unlike Claude, which puts Duet in it's own panel, Dot lives right inside the ChatGPT client. Dot is a little easier to understand than Duet for this reason. It's more like a helper built-in to the LLM interface you already use. Animated characters sit at the top of the app when you open the dot, pushing the consumer vs. work side of these AI helpers. I haven't used Dot as much since Astro and Redbeard were covering most of the bases for me. It does send me a weekly AI research summary on Fridays, and it's easy to ask it to go off and do things since it's right there in the same interface as ChatGPT. So, easy to use, but less differentiated than just using ChatGPT on demand.
 
-[![](/weebly/images-6.jpeg)](/weebly/images-6.jpeg)
+[![](/weebly/images-6.jpeg){: width="125"}](/weebly/images-6.jpeg)
 
 **4) Instinct - Text your agent with the interface you feel most comfortable with, iMessages, SMS, WhatsApp, no app required.**
 <br>**Price:** Free at the moment

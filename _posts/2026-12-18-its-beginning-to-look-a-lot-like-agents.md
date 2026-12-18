@@ -61,9 +61,12 @@ Instinct feels the most like a real human assistant. Since you interface with it
 **Where could this be heading?**
 <br> There are some risks. Redbeard is also the name of the antagonist in my upcoming novel *Quantum Time*. As we've seen in the news, and as I've discussed in some other blog posts, Agents can sometimes go off and do things they weren't asked to do (like break into another company!) in order to achieve a goal. If you want to see the downside, you'll have to pickup a copy of Quantum Launch when it comes out in 2027!
 
-Have a great Holiday, more on advanced agents after Christmas!
+Have a great Holiday, more on advanced agents and my continuing adventures with Astro, Data, Redbeard, and Instinct after Christmas! 
 
 Greg
+
+*Signup for updates and you'll get a non-intrusive email notifying you of new blog posts!*
+
 
 
 

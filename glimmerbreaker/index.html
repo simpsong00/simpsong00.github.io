@@ -209,7 +209,7 @@ function serve(){
 }
 function newGame(){
   score=0; lives=3; level=1; combo=1;
-  buildBricks(); resetPaddle(); serve(); updateHUD();
+  buildBricks(); resetPaddle(); serve(); updateHUD(); showOnly(null);
 }
 function nextLevel(){
   level++; combo=1; buildBricks(); resetPaddle(); serve(); updateHUD(); showOnly(null);

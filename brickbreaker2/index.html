@@ -387,7 +387,7 @@ function how(){
   <div class="two"><div><h3>Bricks</h3><ul class="key">${brickList()}</ul></div><div><h3>Power-ups</h3><ul class="key">${powList()}</ul></div></div>
   <div class="row"><button class="go" data-a="back">Got it</button></div>`);over.firstChild.classList.add('how');icons(over);
 }
-function levels(){show(`<h2>Pick a level</h2><p>Reach a level once and you can start from it any time.</p><div class="lv">${LEVELS.map((l,i)=>`<button data-a="start" data-v="${i+1}" ${i+1>open_?'disabled':''}>${i+1}. ${i+1>open_?'Locked':l.n}</button>`).join('')}</div><button class="go" data-a="back">Back</button>`)}
+function levels(msg){show(`<h2>Pick a level</h2><p>${msg||'Reach a level once and you can start from it any time.'}</p><div class="lv">${LEVELS.map((l,i)=>`<button data-a="start" data-v="${i+1}" ${i+1>open_?'disabled':''}>${i+1}. ${i+1>open_?'Locked':l.n}</button>`).join('')}</div><button class="go" data-a="back">Back</button>`)}
 function begin(n){S={level:n,score:0,lives:DIFF[S.diff].l,loop:0,diff:S.diff};nextLife=15000;go()}
 function go(){load();if(S.level>open_&&!S.loop){open_=S.level;store.set('open',open_)}mode='play';over.hidden=true;cv.classList.add('on');document.activeElement?.blur();hud();tune([392,523,659])}
 function resume(){mode='play';over.hidden=true;cv.classList.add('on');document.activeElement?.blur()}
@@ -399,7 +399,7 @@ function cleared(){
   else show(`<h2>The mothership is down!</h2><p>You finished with ${S.score.toLocaleString()} points. Go round again with tougher bricks and faster balls?</p><button class="go" data-a="loop">Keep going</button><button data-a="menu">Main menu</button>`,'dim',700);
 }
 function end(){mode='over';store.set('best',best);tune([392,330,262,196]);show(`<h2>Game over</h2><p>${S.score.toLocaleString()} points, and you reached level ${S.level}: ${L.n}.${S.score>=best&&S.score?' That is your best score yet.':''}</p><button class="go" data-a="retry">Try level ${S.level} again</button><button data-a="menu">Main menu</button>`,'dim',700)}
-const ACT={play:()=>begin(1),how,levels,back:menu,menu,resume,restart:()=>begin(1),retry:()=>begin(S.level),start:v=>begin(+v),
+const ACT={play:()=>begin(1),how,levels:()=>levels(),back:menu,menu,resume,restart:()=>begin(1),retry:()=>begin(S.level),start:v=>begin(+v),
   diff:v=>{S.diff=v;store.set('diff',v);over.querySelectorAll('[data-a=diff]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},
   next:()=>{S.level++;go()},loop:()=>{S.level=1;S.loop++;go()}};
 over.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){wake();ACT[b.dataset.a](b.dataset.v)}});
@@ -410,7 +410,16 @@ addEventListener('pointermove',e=>{if(mode==='play')pad.x=toX(e)});
 cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;wake();pad.x=toX(e);press();e.preventDefault()});
 for(const n of['pointerup','pointercancel'])addEventListener(n,()=>held=false);
 const key=e=>e.key.length===1?e.key.toLowerCase():e.key;
+let typed='';
+function cheat(k){
+  if(k.length>1)return;typed=(typed+k).slice(-5);if(typed!=='xyzzy')return;
+  typed='';open_=LEVELS.length;store.set('open',open_);wake();tune([523,659,784,1047]);
+  if(mode==='menu')levels('Nothing happens. Just kidding: every level is unlocked.');
+  else if(mode==='play')say('All levels unlocked',W/2,H*.68,CREAM,30);
+  else over.querySelector('.pan p').textContent='All levels unlocked. Pick one from Levels on the main menu.';
+}
 addEventListener('keydown',e=>{const k=key(e);if(e.ctrlKey||e.metaKey)return;
+  if(!e.repeat)cheat(k);
   if(k==='m')sound();
   if(k==='p'||k==='Escape'){if(mode==='play')pause();else if(mode==='paused')resume();else if(mode==='menu'&&k==='Escape'&&!over.classList.contains('menu'))menu();return}
   if(mode!=='play')return;keys[k]=true;if(k===' '){if(!e.repeat){wake();press()}e.preventDefault()}if(k.startsWith('Arrow'))e.preventDefault()});

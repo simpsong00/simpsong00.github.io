@@ -286,7 +286,7 @@ function ballTick(b){
     let hit=null,k;for(const c of bricks)if(c.hp>0){const t=touch(b,c.x,c.y,c.w,c.h);if(t&&(!hit||t.d<hit.d)){hit=t;k=c}}
     if(hit){const burn=!!pow.fire;hitCombo();if(!burn)bounce(b,hit);hitBrick(k,b.smash?2:1,burn);if(b.smash)b.smash--}
     for(const a of aliens)if(a.hp>0){const t=touch(b,a.x-20,a.y-15,40,30);if(t){hitCombo();if(!pow.fire)bounce(b,t);hitAlien(a,pow.fire?9:2);break}}
-    if(boss&&boss.hp>0){const t=touch(b,boss.x-98,boss.y-44,196,88);if(t){hitCombo();bounce(b,t);hitBoss(pow.fire?7:4)}}
+    if(boss&&boss.hp>0){const t=touch(b,boss.x-98,boss.y-44,196,88);if(t){hitCombo();bounce(b,t);hitBoss(pow.fire?10:5)}}
   }
 }
 function alienTick(){
